@@ -5,11 +5,11 @@
   "packageManager": "pnpm@11.7.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/SLin-code/dsh-custom-skin.git"
+    "url": "git+https://github.com/linke-e/dsh-custom-skin-0.4.0-rc.1.git"
   },
-  "homepage": "https://github.com/SLin-code/dsh-custom-skin#readme",
+  "homepage": "https://github.com/linke-e/dsh-custom-skin-0.4.0-rc.1#readme",
   "bugs": {
-    "url": "https://github.com/SLin-code/dsh-custom-skin/issues"
+    "url": "https://github.com/linke-e/dsh-custom-skin-0.4.0-rc.1/issues"
   },
   "keywords": [
     "deepseek-harness",

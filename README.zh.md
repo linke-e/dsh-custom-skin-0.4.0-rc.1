@@ -38,7 +38,7 @@
 在 DeepSeek Harness 仓库中执行：
 
 ```sh
-pnpm dsh plugin --profile web add github:SLin-code/dsh-custom-skin
+pnpm dsh plugin --profile web add github:linke-e/dsh-custom-skin-0.4.0-rc.1
 pnpm dsh web
 ```
 

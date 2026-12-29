@@ -38,7 +38,7 @@ Requires DeepSeek Harness v0.4.0-rc.1 or later.
 Run the following commands in the DeepSeek Harness repository:
 
 ```sh
-pnpm dsh plugin --profile web add github:SLin-code/dsh-custom-skin
+pnpm dsh plugin --profile web add github:linke-e/dsh-custom-skin-0.4.0-rc.1
 pnpm dsh web
 ```
 
