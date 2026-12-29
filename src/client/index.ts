@@ -1,12 +1,11 @@
 /** DSH browser plugin entry: wallpaper runtime plus a Settings section. */
 
 import type { ClientContext } from './contracts.ts'
+import { NS } from './contracts.ts'
 import { en, zh } from './locales.ts'
 import { SkinController } from './skin-controller.ts'
 import { SkinSection } from './SkinSection.tsx'
 import { installStyles } from './styles.ts'
-
-const NS = 'dsh.custom-skin'
 
 /** Client services required before registration. */
 export const inject = ['slots', 'locale']
@@ -26,7 +25,7 @@ export function apply(ctx: ClientContext): void {
     id: 'custom-skin',
     order: 12,
     label: () => t('nav'),
-    locale: NS,
-    inject: () => ({ controller, locale: ctx.locale, hooks: { skin: controller } }),
+    registrant: 'dsh-custom-skin',
+    inject: () => ({ controller, locale: ctx.locale, hooks: { skin: controller }, t }),
   }, SkinSection))
 }

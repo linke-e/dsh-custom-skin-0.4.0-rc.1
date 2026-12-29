@@ -7,4 +7,11 @@ describe('wallpaper settings styles', () => {
     expect(GLOBAL_STYLES).toContain('clip-path: inset(50%)')
     expect(GLOBAL_STYLES).not.toContain('.dsh-skin-drop input { display: none; }')
   })
+
+  it('contains modal scrolling inside the confirmation dialog', () => {
+    expect(GLOBAL_STYLES).toContain('.dsh-skin-confirm:modal')
+    expect(GLOBAL_STYLES).toContain('overscroll-behavior: contain')
+    expect(GLOBAL_STYLES).toMatch(/\.dsh-skin-confirm\[open\]/)
+    expect(GLOBAL_STYLES).not.toMatch(/\.dsh-skin-confirm\s*\{[^}]*display/m)
+  })
 })

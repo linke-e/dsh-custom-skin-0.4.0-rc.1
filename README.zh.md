@@ -33,6 +33,8 @@
 
 ## 安装到 DSH Web
 
+需要 DeepSeek Harness v0.4.0-rc.1 或更高版本。
+
 在 DeepSeek Harness 仓库中执行：
 
 ```sh

@@ -33,6 +33,8 @@
 
 ## Install in DSH Web
 
+Requires DeepSeek Harness v0.4.0-rc.1 or later.
+
 Run the following commands in the DeepSeek Harness repository:
 
 ```sh

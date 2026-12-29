@@ -150,6 +150,25 @@ body[data-dsh-custom-skin='on'] #root {
 
 .dsh-skin-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; border-top: 1px solid var(--dsw-alias-border-l2); }
 
+.dsh-skin-confirm {
+  min-width: min(360px, calc(100vw - 48px));
+  max-width: calc(100vw - 48px);
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 14px;
+  padding: 20px;
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-primary);
+}
+.dsh-skin-confirm[open] { display: flex; flex-direction: column; gap: 16px; }
+.dsh-skin-confirm h3 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.5; }
+.dsh-skin-confirm form { display: flex; justify-content: flex-end; gap: 8px; }
+.dsh-skin-confirm:modal { overscroll-behavior: contain; }
+.dsh-skin-confirm::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(0 0 0 / 0.45);
+}
+
 @media (max-width: 700px) {
   .dsh-skin-language { align-items: stretch; flex-direction: column; gap: 10px; }
   .dsh-skin-language select { width: 100%; }

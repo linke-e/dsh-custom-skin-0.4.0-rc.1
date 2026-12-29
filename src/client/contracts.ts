@@ -1,61 +1,43 @@
-/** Small structural types used to stay independent of unpublished DSH client typings. */
+/** Typed contracts tying the plugin to the published DSH 0.4 client surface. */
 
-import type { ComponentType } from 'react'
-import type { SkinController, SkinSnapshot } from './skin-controller.ts'
+import type { Context as ClientContext } from '@deepseek-ai/cordis'
+// Type-only merges and service types: ctx.slots (ui-renderer), ctx.locale
+// (locale), the 'settings.section' SlotMap entry (ui-settings), and the
+// slot/locale vocabulary (ui-slots). All erased at build time, so the shipped
+// client bundle stays free of runtime DSH imports.
+import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+import type {} from '@deepseek-ai/dsh-client-locale/client'
+import type { SettingsSectionOwnerProps } from '@deepseek-ai/dsh-client-ui-settings/client'
+import type { PropsSlotHooks, TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { SkinController } from './skin-controller.ts'
 
-export type Translate = (key: LocaleKey) => string
+/** Dictionary namespace owned by this plugin. */
+export const NS = 'dsh.custom-skin'
 
-export type SnapshotSelector = <Selection>(
-  selector: (snapshot: SkinSnapshot) => Selection,
-  equals?: (left: Selection, right: Selection) => boolean,
-) => Selection
+/** Dictionary keys of the plugin namespace (drives the LocaleNamespaceMap merge below). */
+export type SkinLocaleKey = keyof typeof import('./locales.ts').en
 
-export interface SkinSectionProps {
-  t: Translate
-  useSkin: SnapshotSelector
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+  interface LocaleNamespaceMap {
+    /** Wallpaper and skin settings copy. */
+    'dsh.custom-skin': SkinLocaleKey
+  }
+}
+
+/** Injected business face of the wallpaper section entry. */
+export interface SkinSectionInjected {
   controller: SkinController
   locale: LocaleController
-  close: () => void
+  /** Framework synthesizes the `useSkin` selector hook from this compartment. */
+  hooks: { skin: SkinController }
+  t: TranslateNS<'dsh.custom-skin'>
 }
 
-export interface LocaleDefinition {
-  id: string
-  label: string
-}
+/** Complete props composed for the section: shell owner share + injected face + hook seats. */
+export type SkinSectionProps = SettingsSectionOwnerProps & Omit<SkinSectionInjected, 'hooks'>
+  & PropsSlotHooks<SkinSectionInjected['hooks']>
 
-export interface LocaleSnapshot {
-  active: string
-  locales: readonly LocaleDefinition[]
-  revision: number
-}
+/** Locale service face the language switcher consumes (the DSH LocaleRuntime). */
+export type LocaleController = import('@deepseek-ai/dsh-client-locale/client').LocaleRuntime
 
-export interface LocaleController {
-  getSnapshot: () => LocaleSnapshot
-  subscribe: (listener: () => void) => () => void
-  setLocale: (id: string) => void
-}
-
-export interface ClientContext {
-  locale: LocaleController & {
-    register: (namespace: string, dictionaries: { zh: LocaleTable; en: LocaleTable }) => () => void
-    bind: (namespace: string) => Translate
-  }
-  slots: {
-    inject: (name: string, setup: () => () => void) => void
-    register: (
-      options: {
-        name: string
-        id: string
-        order: number
-        label: () => string
-        locale: string
-        inject: () => { controller: SkinController; hooks: { skin: SkinController } }
-      },
-      component: ComponentType<SkinSectionProps>,
-    ) => () => void
-  }
-  effect: (setup: () => void | (() => void), label?: string) => void
-}
-
-export type LocaleKey = keyof typeof import('./locales.ts').en
-export type LocaleTable = Record<LocaleKey, string>
+export type { ClientContext }

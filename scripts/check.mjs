@@ -22,6 +22,7 @@ const checks = [
   [client.includes('window.__ModuleLoader__.load({ id: "dsh-custom-skin"'), 'client loader handoff'],
   [client.includes('IndexedDB') || client.includes('indexedDB'), 'browser image storage'],
   [client.includes('settings.section'), 'settings registration'],
+  [client.includes('showModal'), 'native confirmation dialog'],
   [host.includes('function apply'), 'host plugin export'],
   [manifest.files?.includes('docs/images/*.webp'), 'packaged preview images'],
   [manifest.files?.includes('README.zh.md'), 'packaged Chinese README'],

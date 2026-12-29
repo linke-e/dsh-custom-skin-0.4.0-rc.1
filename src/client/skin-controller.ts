@@ -108,9 +108,7 @@ function openDatabase(): Promise<IDBDatabase> {
 }
 
 function makeId(): string {
-  return typeof crypto.randomUUID === 'function'
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(16).slice(2)}`
+  return crypto.randomUUID()
 }
 
 /** Owns one browser's wallpaper library and presentation state. */

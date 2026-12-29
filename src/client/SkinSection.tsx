@@ -1,8 +1,11 @@
 /** Wallpaper library and skin controls rendered in DSH settings. */
 
-import { useState, useSyncExternalStore, type ChangeEvent, type DragEvent } from 'react'
+import { useRef, useState, useSyncExternalStore, type ChangeEvent, type DragEvent } from 'react'
 import type { SkinSectionProps } from './contracts.ts'
 import type { ImageFit, ImagePosition } from './skin-controller.ts'
+
+/** One confirmation awaiting the native dialog's answer. */
+type PendingConfirmation = { kind: 'remove'; id: string } | { kind: 'clear' } | null
 
 /** Render the complete wallpaper settings page. */
 export function SkinSection({ t, useSkin, controller, locale }: SkinSectionProps) {
@@ -13,6 +16,9 @@ export function SkinSection({ t, useSkin, controller, locale }: SkinSectionProps
     () => locale.getSnapshot(),
   )
   const [dragging, setDragging] = useState(false)
+  const [pending, setPending] = useState<PendingConfirmation>(null)
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const dragDepth = useRef(0)
 
   const add = (files: FileList | null): void => {
     if (files === null || !state.ready) return
@@ -22,16 +28,37 @@ export function SkinSection({ t, useSkin, controller, locale }: SkinSectionProps
     add(event.target.files)
     event.target.value = ''
   }
+  const onDragEnter = (event: DragEvent<HTMLLabelElement>): void => {
+    event.preventDefault()
+    dragDepth.current += 1
+    setDragging(true)
+  }
+  const onDragLeave = (): void => {
+    dragDepth.current = Math.max(0, dragDepth.current - 1)
+    if (dragDepth.current === 0) setDragging(false)
+  }
   const onDrop = (event: DragEvent<HTMLLabelElement>): void => {
     event.preventDefault()
+    dragDepth.current = 0
     setDragging(false)
     add(event.dataTransfer.files)
   }
-  const remove = (id: string): void => {
-    if (window.confirm(t('removeConfirm'))) void controller.remove(id)
+
+  const confirm = (action: PendingConfirmation): void => {
+    const dialog = dialogRef.current
+    if (dialog === null || dialog.open) return
+    setPending(action)
+    dialog.showModal()
   }
-  const clear = (): void => {
-    if (window.confirm(t('clearConfirm'))) void controller.clear()
+  const onDialogClose = (): void => {
+    const dialog = dialogRef.current
+    const confirmed = dialog?.returnValue === 'confirm'
+    if (dialog !== null) dialog.returnValue = ''
+    const action = pending
+    setPending(null)
+    if (!confirmed || action === null) return
+    if (action.kind === 'remove') void controller.remove(action.id)
+    else void controller.clear()
   }
 
   return (
@@ -41,7 +68,7 @@ export function SkinSection({ t, useSkin, controller, locale }: SkinSectionProps
         <p className="dsh-skin-intro">{t('intro')}</p>
       </div>
 
-      <label className="dsh-skin-language">
+      <div className="dsh-skin-language">
         <span className="dsh-skin-toggle-copy">
           <span>{t('language')}</span>
           <small className="dsh-skin-hint">{t('languageHint')}</small>
@@ -55,15 +82,13 @@ export function SkinSection({ t, useSkin, controller, locale }: SkinSectionProps
             <option key={option.id} value={option.id}>{option.label}</option>
           ))}
         </select>
-      </label>
+      </div>
 
       <label
         className="dsh-skin-drop"
-        aria-disabled={!state.ready}
         data-dragging={dragging || undefined}
-        data-disabled={!state.ready || undefined}
-        onDragEnter={() => { setDragging(true) }}
-        onDragLeave={() => { setDragging(false) }}
+        onDragEnter={onDragEnter}
+        onDragLeave={onDragLeave}
         onDragOver={(event) => { event.preventDefault() }}
         onDrop={onDrop}
       >
@@ -112,7 +137,7 @@ export function SkinSection({ t, useSkin, controller, locale }: SkinSectionProps
                     <div className="dsh-skin-card-body">
                       <span className="dsh-skin-name" title={item.name}>{item.name}</span>
                       {!active && <button className="dsh-skin-button" type="button" onClick={() => { controller.select(item.id) }}>{t('use')}</button>}
-                      <button className="dsh-skin-button dsh-skin-button-danger" type="button" onClick={() => { remove(item.id) }}>{t('remove')}</button>
+                      <button className="dsh-skin-button dsh-skin-button-danger" type="button" onClick={() => { confirm({ kind: 'remove', id: item.id }) }}>{t('remove')}</button>
                     </div>
                   </article>
                 )
@@ -162,9 +187,21 @@ export function SkinSection({ t, useSkin, controller, locale }: SkinSectionProps
       <div className="dsh-skin-actions">
         <button className="dsh-skin-button" type="button" onClick={() => { controller.reset() }}>{t('reset')}</button>
         {state.wallpapers.length > 0 && (
-          <button className="dsh-skin-button dsh-skin-button-danger" type="button" onClick={clear}>{t('clear')}</button>
+          <button className="dsh-skin-button dsh-skin-button-danger" type="button" onClick={() => { confirm({ kind: 'clear' }) }}>{t('clear')}</button>
         )}
       </div>
+
+      <dialog ref={dialogRef} className="dsh-skin-confirm" onClose={onDialogClose} aria-labelledby="dsh-skin-confirm-title">
+        <h3 id="dsh-skin-confirm-title">
+          {pending?.kind === 'clear' ? t('clearConfirm') : pending?.kind === 'remove' ? t('removeConfirm') : ''}
+        </h3>
+        <form method="dialog">
+          <button className="dsh-skin-button" value="cancel" autoFocus>{t('cancel')}</button>
+          <button className="dsh-skin-button dsh-skin-button-danger" value="confirm">
+            {pending?.kind === 'clear' ? t('clear') : t('remove')}
+          </button>
+        </form>
+      </dialog>
     </section>
   )
 }
